@@ -115,7 +115,7 @@
     </main>
 
     <script>
-        // === ตั้งค่า GitHub ของคุณตรงนี้ (ใส่ให้ถูกต้อง ห้ามมีช่องว่างเกิน) ===
+        // === ใส่ข้อมูล GitHub ของคุณตรงนี้ ===
         const GITHUB_USERNAME = 'ntp-juu';
         const REPO_NAME = 'WeightLoss';
         const GITHUB_TOKEN = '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';
@@ -147,6 +147,7 @@
             muscle: { color: '#2563eb', bg: 'rgba(37, 99, 235, 0.1)', label: '% Muscle' }
         };
 
+        // ฟังก์ชันโหลดข้อมูลพร้อมตัวแจ้งเตือนข้อผิดพลาด
         async function loadDataFromGitHub() {
             try {
                 const url = `https://api.github.com/repos/${GITHUB_USERNAME}/${REPO_NAME}/contents/${FILE_PATH}`;
