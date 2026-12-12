@@ -4,8 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Weight Loss Tracker</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- PWA Meta Tags -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Weight Tracker">
@@ -13,23 +16,22 @@
 </head>
 <body class="bg-slate-50 text-slate-800 pb-20">
 
+    <!-- Header -->
     <header class="bg-emerald-600 text-white p-4 shadow-md sticky top-0 z-50">
         <div class="max-w-md mx-auto flex justify-between items-center">
             <h1 class="text-xl font-bold">Weight Loss Tracker 🎯</h1>
-            <div class="flex items-center space-x-3">
-                <span id="current-date" class="text-sm opacity-90"></span>
-                <button onclick="manualSync()" class="bg-emerald-700 hover:bg-emerald-800 px-2 py-1 rounded-lg text-xs font-medium transition flex items-center space-x-1">
-                    🔄 Sync
-                </button>
-            </div>
+            <span id="current-date" class="text-sm opacity-90"></span>
         </div>
     </header>
 
     <main class="max-w-md mx-auto p-4 space-y-6">
 
+        <!-- Chart Section -->
         <section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
             <div class="flex justify-between items-center">
                 <h2 id="chart-title" class="text-sm font-semibold text-slate-500">Weight History (KG)</h2>
+                
+                <!-- Metric Type Switcher -->
                 <select id="metric-select" onchange="changeMetric()" class="text-xs bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 outline-none font-medium text-slate-700">
                     <option value="weight">Weight (kg)</option>
                     <option value="fat">% Fat</option>
@@ -38,12 +40,14 @@
                 </select>
             </div>
 
+            <!-- View Tabs (Daily, Weekly, Monthly) -->
             <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
                 <button onclick="switchView('daily')" id="tab-daily" class="py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white transition shadow-sm">Daily</button>
                 <button onclick="switchView('weekly')" id="tab-weekly" class="py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800 transition">Weekly</button>
                 <button onclick="switchView('monthly')" id="tab-monthly" class="py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800 transition">Monthly</button>
             </div>
 
+            <!-- Dynamic Filters for View -->
             <div id="chart-filters" class="flex justify-end space-x-2 pt-1"></div>
 
             <div class="relative h-60">
@@ -51,18 +55,19 @@
             </div>
         </section>
 
+        <!-- Daily Form Section -->
         <section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
             <div class="flex justify-between items-center mb-3">
                 <h2 id="form-title" class="text-sm font-semibold text-slate-500">Daily Entry</h2>
                 <button type="button" id="cancel-edit" onclick="resetForm()" class="text-xs text-rose-500 hidden hover:underline">Cancel Edit</button>
             </div>
             <form id="weight-form" class="space-y-3">
-                <div class="grid grid-cols-3 gap-3">
-                    <div class="col-span-2">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
                         <label class="block text-xs font-medium text-slate-600 mb-1">Date</label>
                         <input type="date" id="date" required class="w-full p-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
                     </div>
-                    <div class="col-span-1">
+                    <div>
                         <label class="block text-xs font-medium text-slate-600 mb-1">Weight (kg)</label>
                         <input type="number" step="0.1" id="weight" required placeholder="0.0" class="w-full p-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
                     </div>
@@ -104,10 +109,32 @@
             </form>
         </section>
 
+        <!-- History Section -->
         <section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
             <div class="flex justify-between items-center mb-3">
                 <h2 class="text-sm font-semibold text-slate-500">History</h2>
-                <span id="history-subtitle" class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">Loading...</span>
+                <div class="flex space-x-2">
+                    <select id="filter-year" onchange="syncAndFilterHistory('year')" class="text-xs bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 outline-none font-medium text-slate-700">
+                        <option value="2025">2025</option>
+                        <option value="2026" selected>2026</option>
+                        <option value="2027">2027</option>
+                        <option value="2028">2028</option>
+                    </select>
+                    <select id="filter-month" onchange="syncAndFilterHistory('month')" class="text-xs bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 outline-none font-medium text-slate-700">
+                        <option value="01">January</option>
+                        <option value="02">February</option>
+                        <option value="03">March</option>
+                        <option value="04">April</option>
+                        <option value="05">May</option>
+                        <option value="06">June</option>
+                        <option value="07">July</option>
+                        <option value="08">August</option>
+                        <option value="09">September</option>
+                        <option value="10">October</option>
+                        <option value="11" selected>November</option>
+                        <option value="12">December</option>
+                    </select>
+                </div>
             </div>
             <div id="history-list" class="divide-y divide-slate-100 max-h-80 overflow-y-auto text-sm"></div>
         </section>
@@ -115,14 +142,6 @@
     </main>
 
     <script>
-        // === ใส่ข้อมูล GitHub ของคุณตรงนี้ ===
-        const GITHUB_USERNAME = 'ntp-juu';
-        const REPO_NAME = 'WeightLoss';
-        const GITHUB_TOKEN = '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';
-        const FILE_PATH = 'data.json';
-
-        let records = [];
-
         function fmt(val, decimals = 1) {
             return (val !== null && val !== undefined && !isNaN(val)) ? Number(val).toFixed(decimals) : '-';
         }
@@ -137,6 +156,505 @@
         document.getElementById('date').value = new Date().toISOString().split('T')[0];
         document.getElementById('current-date').innerText = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
+        // Complete Dataset (2025 - 2026 extracted accurately from tables)
+        let records = JSON.parse(localStorage.getItem('weight_records_final_v3')) || [
+            // 2025 Data
+            { date: '2025-01-01', weight: 67.4, fat: 35.2, visceral: 8, muscle: 24.8, bodyAge: 50, bmr: 1348, bmi: 25.8 },
+            { date: '2025-01-31', weight: 67.4, fat: 35.2, visceral: 8, muscle: 24.8, bodyAge: 50, bmr: 1348, bmi: 25.8 },
+            { date: '2025-02-28', weight: 67.4, fat: 35.2, visceral: 8, muscle: 24.8, bodyAge: 50, bmr: 1348, bmi: 25.8 },
+            { date: '2025-03-31', weight: 67.4, fat: 35.2, visceral: 8, muscle: 24.8, bodyAge: 50, bmr: 1348, bmi: 25.8 },
+            { date: '2025-04-01', weight: 65.0, fat: 32.5, visceral: 7, muscle: 25.6, bodyAge: 48, bmr: 1343, bmi: 25.4 },
+            { date: '2025-04-04', weight: 65.0, fat: 32.5, visceral: 7, muscle: 25.6, bodyAge: 48, bmr: 1343, bmi: 25.4 },
+            { date: '2025-04-20', weight: 65.0, fat: 32.5, visceral: 7, muscle: 25.6, bodyAge: 48, bmr: 1343, bmi: 25.4 },
+            { date: '2025-04-21', weight: 63.9, fat: 34.2, visceral: 7, muscle: 25.3, bodyAge: 48, bmr: 1319, bmi: 25.0 },
+            { date: '2025-04-22', weight: 64.4, fat: 34.0, visceral: 7, muscle: 25.3, bodyAge: 49, bmr: 1328, bmi: 25.2 },
+            { date: '2025-04-23', weight: 63.9, fat: 33.6, visceral: 7, muscle: 25.4, bodyAge: 48, bmr: 1322, bmi: 25.0 },
+            { date: '2025-04-24', weight: 64.0, fat: 33.2, visceral: 7, muscle: 25.5, bodyAge: 48, bmr: 1325, bmi: 25.0 },
+            { date: '2025-04-25', weight: 64.5, fat: 33.1, visceral: 7, muscle: 25.5, bodyAge: 48, bmr: 1333, bmi: 25.2 },
+            { date: '2025-04-26', weight: 64.7, fat: 33.1, visceral: 7, muscle: 25.5, bodyAge: 48, bmr: 1336, bmi: 25.3 },
+            { date: '2025-04-27', weight: 63.8, fat: 32.4, visceral: 7, muscle: 25.8, bodyAge: 47, bmr: 1325, bmi: 24.9 },
+            { date: '2025-04-28', weight: 64.1, fat: 33.4, visceral: 7, muscle: 25.5, bodyAge: 48, bmr: 1326, bmi: 25.0 },
+            { date: '2025-04-29', weight: 64.2, fat: 33.0, visceral: 7, muscle: 25.6, bodyAge: 48, bmr: 1329, bmi: 25.1 },
+            { date: '2025-04-30', weight: 64.5, fat: 32.4, visceral: 7, muscle: 25.7, bodyAge: 48, bmr: 1336, bmi: 25.2 },
+            { date: '2025-05-01', weight: 63.8, fat: 32.2, visceral: 7, muscle: 25.8, bodyAge: 47, bmr: 1326, bmi: 24.9 },
+            { date: '2025-05-02', weight: 63.9, fat: 32.8, visceral: 7, muscle: 25.6, bodyAge: 48, bmr: 1325, bmi: 25.0 },
+            { date: '2025-05-03', weight: 63.9, fat: 33.2, visceral: 7, muscle: 25.5, bodyAge: 48, bmr: 1323, bmi: 25.0 },
+            { date: '2025-05-04', weight: 63.9, fat: 33.2, visceral: 7, muscle: 25.5, bodyAge: 48, bmr: 1323, bmi: 25.0 },
+            { date: '2025-05-05', weight: 64.7, fat: 33.0, visceral: 7, muscle: 25.5, bodyAge: 48, bmr: 1336, bmi: 25.3 },
+            { date: '2025-05-06', weight: 64.1, fat: 32.2, visceral: 7, muscle: 25.8, bodyAge: 48, bmr: 1330, bmi: 25.0 },
+            { date: '2025-05-07', weight: 63.7, fat: 33.0, visceral: 7, muscle: 25.6, bodyAge: 48, bmr: 1322, bmi: 24.9 },
+            { date: '2025-05-08', weight: 63.9, fat: 32.1, visceral: 7, muscle: 25.8, bodyAge: 47, bmr: 1328, bmi: 25.0 },
+            { date: '2025-05-09', weight: 63.4, fat: 33.0, visceral: 7, muscle: 25.6, bodyAge: 47, bmr: 1317, bmi: 24.8 },
+            { date: '2025-05-10', weight: 62.7, fat: 32.6, visceral: 6, muscle: 25.8, bodyAge: 47, bmr: 1308, bmi: 24.5 },
+            { date: '2025-05-11', weight: 63.4, fat: 31.3, visceral: 7, muscle: 26.1, bodyAge: 47, bmr: 1324, bmi: 24.8 },
+            { date: '2025-05-12', weight: 62.7, fat: 33.3, visceral: 6, muscle: 25.7, bodyAge: 47, bmr: 1306, bmi: 24.5 },
+            { date: '2025-05-13', weight: 62.7, fat: 33.9, visceral: 6, muscle: 25.5, bodyAge: 47, bmr: 1303, bmi: 24.5 },
+            { date: '2025-05-14', weight: 62.5, fat: 33.2, visceral: 6, muscle: 25.7, bodyAge: 47, bmr: 1303, bmi: 24.4 },
+            { date: '2025-05-15', weight: 63.1, fat: 33.1, visceral: 7, muscle: 25.6, bodyAge: 47, bmr: 1312, bmi: 24.6 },
+            { date: '2025-05-16', weight: 63.3, fat: 32.4, visceral: 7, muscle: 25.8, bodyAge: 47, bmr: 1318, bmi: 24.7 },
+            { date: '2025-05-17', weight: 63.0, fat: 31.6, visceral: 6, muscle: 26.1, bodyAge: 46, bmr: 1317, bmi: 24.6 },
+            { date: '2025-05-18', weight: 63.0, fat: 32.6, visceral: 7, muscle: 25.8, bodyAge: 47, bmr: 1313, bmi: 24.6 },
+            { date: '2025-05-19', weight: 62.9, fat: 33.4, visceral: 6, muscle: 25.6, bodyAge: 47, bmr: 1308, bmi: 24.6 },
+            { date: '2025-05-20', weight: 62.6, fat: 33.2, visceral: 6, muscle: 25.7, bodyAge: 47, bmr: 1304, bmi: 24.5 },
+            { date: '2025-05-21', weight: 62.3, fat: 33.2, visceral: 6, muscle: 25.7, bodyAge: 47, bmr: 1300, bmi: 24.3 },
+            { date: '2025-05-22', weight: 62.7, fat: 32.8, visceral: 6, muscle: 25.8, bodyAge: 47, bmr: 1307, bmi: 24.5 },
+            { date: '2025-05-23', weight: 63.0, fat: 32.3, visceral: 6, muscle: 25.9, bodyAge: 47, bmr: 1314, bmi: 24.6 },
+            { date: '2025-05-24', weight: 62.7, fat: 30.8, visceral: 6, muscle: 26.3, bodyAge: 46, bmr: 1315, bmi: 24.5 },
+            { date: '2025-05-25', weight: 62.1, fat: 32.2, visceral: 6, muscle: 26.0, bodyAge: 46, bmr: 1301, bmi: 24.3 },
+            { date: '2025-05-26', weight: 62.2, fat: 32.3, visceral: 6, muscle: 25.9, bodyAge: 46, bmr: 1302, bmi: 24.3 },
+            { date: '2025-05-27', weight: 62.3, fat: 32.4, visceral: 6, muscle: 25.9, bodyAge: 46, bmr: 1303, bmi: 24.3 },
+            { date: '2025-05-28', weight: 62.3, fat: 31.8, visceral: 6, muscle: 26.1, bodyAge: 46, bmr: 1305, bmi: 24.3 },
+            { date: '2025-05-29', weight: 62.9, fat: 32.2, visceral: 6, muscle: 25.9, bodyAge: 47, bmr: 1313, bmi: 24.6 },
+            { date: '2025-05-30', weight: 62.9, fat: 31.6, visceral: 6, muscle: 26.1, bodyAge: 46, bmr: 1315, bmi: 24.6 },
+            { date: '2025-05-31', weight: 62.3, fat: 31.7, visceral: 6, muscle: 26.1, bodyAge: 46, bmr: 1306, bmi: 24.3 },
+            { date: '2025-06-01', weight: 62.2, fat: 31.7, visceral: 6, muscle: 26.1, bodyAge: 46, bmr: 1304, bmi: 24.3 },
+            { date: '2025-06-02', weight: 61.9, fat: 32.8, visceral: 6, muscle: 25.8, bodyAge: 46, bmr: 1296, bmi: 24.2 },
+            { date: '2025-06-03', weight: 62.3, fat: 33.1, visceral: 6, muscle: 25.7, bodyAge: 47, bmr: 1300, bmi: 24.3 },
+            { date: '2025-06-04', weight: 62.7, fat: 32.0, visceral: 6, muscle: 26.0, bodyAge: 46, bmr: 1310, bmi: 24.5 },
+            { date: '2025-06-05', weight: 62.7, fat: 31.2, visceral: 6, muscle: 26.2, bodyAge: 46, bmr: 1314, bmi: 24.5 },
+            { date: '2025-06-06', weight: 62.7, fat: 31.2, visceral: 6, muscle: 26.2, bodyAge: 46, bmr: 1314, bmi: 24.5 },
+            { date: '2025-06-07', weight: 62.7, fat: 31.2, visceral: 6, muscle: 26.2, bodyAge: 46, bmr: 1314, bmi: 24.5 },
+            { date: '2025-06-08', weight: 62.7, fat: 31.2, visceral: 6, muscle: 26.2, bodyAge: 46, bmr: 1314, bmi: 24.5 },
+            { date: '2025-06-09', weight: 62.3, fat: 32.7, visceral: 6, muscle: 25.8, bodyAge: 46, bmr: 1302, bmi: 24.3 },
+            { date: '2025-06-10', weight: 62.3, fat: 32.7, visceral: 6, muscle: 25.8, bodyAge: 46, bmr: 1302, bmi: 24.3 },
+            { date: '2025-06-11', weight: 62.7, fat: 31.4, visceral: 6, muscle: 26.1, bodyAge: 46, bmr: 1313, bmi: 24.5 },
+            { date: '2025-06-12', weight: 62.4, fat: 30.7, visceral: 6, muscle: 26.3, bodyAge: 46, bmr: 1311, bmi: 24.4 },
+            { date: '2025-06-13', weight: 62.3, fat: 31.5, visceral: 6, muscle: 26.1, bodyAge: 46, bmr: 1307, bmi: 24.3 },
+            { date: '2025-06-14', weight: 61.5, fat: 32.1, visceral: 6, muscle: 26.1, bodyAge: 46, bmr: 1292, bmi: 24.0 },
+            { date: '2025-06-15', weight: 61.1, fat: 32.4, visceral: 6, muscle: 26.1, bodyAge: 45, bmr: 1285, bmi: 23.9 },
+            { date: '2025-06-16', weight: 61.1, fat: 32.2, visceral: 6, muscle: 26.1, bodyAge: 45, bmr: 1286, bmi: 23.9 },
+            { date: '2025-06-17', weight: 61.0, fat: 32.6, visceral: 6, muscle: 26.0, bodyAge: 45, bmr: 1283, bmi: 23.8 },
+            { date: '2025-06-18', weight: 60.5, fat: 32.2, visceral: 6, muscle: 26.1, bodyAge: 45, bmr: 1277, bmi: 23.6 },
+            { date: '2025-06-19', weight: 60.5, fat: 31.4, visceral: 6, muscle: 26.4, bodyAge: 45, bmr: 1280, bmi: 23.6 },
+            { date: '2025-06-20', weight: 60.6, fat: 32.3, visceral: 6, muscle: 26.1, bodyAge: 45, bmr: 1278, bmi: 23.7 },
+            { date: '2025-06-21', weight: 60.2, fat: 30.9, visceral: 5, muscle: 26.5, bodyAge: 44, bmr: 1278, bmi: 23.5 },
+            { date: '2025-06-22', weight: 60.7, fat: 32.2, visceral: 6, muscle: 26.2, bodyAge: 45, bmr: 1280, bmi: 23.7 },
+            { date: '2025-06-23', weight: 60.8, fat: 32.3, visceral: 6, muscle: 26.1, bodyAge: 45, bmr: 1281, bmi: 23.8 },
+            { date: '2025-06-24', weight: 60.3, fat: 32.5, visceral: 5, muscle: 26.1, bodyAge: 45, bmr: 1273, bmi: 23.6 },
+            { date: '2025-06-25', weight: 61.1, fat: 31.6, visceral: 6, muscle: 26.3, bodyAge: 45, bmr: 1288, bmi: 23.9 },
+            { date: '2025-06-26', weight: 60.7, fat: 32.5, visceral: 5, muscle: 26.1, bodyAge: 45, bmr: 1280, bmi: 23.7 },
+            { date: '2025-06-27', weight: 61.2, fat: 31.7, visceral: 6, muscle: 26.2, bodyAge: 45, bmr: 1289, bmi: 23.9 },
+            { date: '2025-06-28', weight: 60.8, fat: 30.9, visceral: 6, muscle: 26.4, bodyAge: 45, bmr: 1286, bmi: 23.8 },
+            { date: '2025-06-29', weight: 61.0, fat: 31.2, visceral: 6, muscle: 26.3, bodyAge: 45, bmr: 1288, bmi: 23.8 },
+            { date: '2025-06-30', weight: 60.8, fat: 32.2, visceral: 6, muscle: 26.1, bodyAge: 45, bmr: 1282, bmi: 23.8 },
+            { date: '2025-07-01', weight: 52.2, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1188, bmi: 20.0 },
+            { date: '2025-07-02', weight: 52.2, fat: 32.5, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-07-03', weight: 52.3, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1188, bmi: 20.0 },
+            { date: '2025-07-04', weight: 52.2, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1188, bmi: 20.0 },
+            { date: '2025-07-05', weight: 52.2, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1188, bmi: 20.0 },
+            { date: '2025-07-06', weight: 52.3, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1188, bmi: 20.0 },
+            { date: '2025-07-07', weight: 52.5, fat: 32.8, visceral: 6, muscle: 25.6, bodyAge: 45, bmr: 1190, bmi: 20.1 },
+            { date: '2025-07-08', weight: 52.3, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1190, bmi: 20.0 },
+            { date: '2025-07-09', weight: 52.2, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1188, bmi: 20.0 },
+            { date: '2025-07-10', weight: 52.4, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1191, bmi: 20.0 },
+            { date: '2025-07-11', weight: 52.4, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1191, bmi: 20.0 },
+            { date: '2025-07-12', weight: 52.5, fat: 32.8, visceral: 6, muscle: 25.6, bodyAge: 45, bmr: 1190, bmi: 20.1 },
+            { date: '2025-07-13', weight: 52.5, fat: 32.8, visceral: 6, muscle: 25.6, bodyAge: 45, bmr: 1190, bmi: 20.1 },
+            { date: '2025-07-14', weight: 52.3, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1190, bmi: 20.0 },
+            { date: '2025-07-15', weight: 52.5, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1192, bmi: 20.1 },
+            { date: '2025-07-16', weight: 52.5, fat: 32.5, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1193, bmi: 20.1 },
+            { date: '2025-07-17', weight: 52.5, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1192, bmi: 20.1 },
+            { date: '2025-07-18', weight: 52.4, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1191, bmi: 20.0 },
+            { date: '2025-07-19', weight: 52.5, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1192, bmi: 20.1 },
+            { date: '2025-07-20', weight: 52.5, fat: 32.8, visceral: 6, muscle: 25.6, bodyAge: 45, bmr: 1190, bmi: 20.1 },
+            { date: '2025-07-21', weight: 52.4, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1191, bmi: 20.0 },
+            { date: '2025-07-22', weight: 52.3, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-07-23', weight: 52.5, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1192, bmi: 20.1 },
+            { date: '2025-07-24', weight: 52.7, fat: 32.9, visceral: 6, muscle: 25.6, bodyAge: 45, bmr: 1194, bmi: 20.2 },
+            { date: '2025-07-25', weight: 52.6, fat: 32.7, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1193, bmi: 20.1 },
+            { date: '2025-07-26', weight: 52.5, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1192, bmi: 20.1 },
+            { date: '2025-07-27', weight: 52.4, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1191, bmi: 20.0 },
+            { date: '2025-07-28', weight: 52.2, fat: 32.3, visceral: 6, muscle: 25.9, bodyAge: 45, bmr: 1190, bmi: 20.0 },
+            { date: '2025-07-29', weight: 52.4, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1191, bmi: 20.0 },
+            { date: '2025-07-30', weight: 52.4, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1192, bmi: 20.0 },
+            { date: '2025-07-31', weight: 52.2, fat: 32.3, visceral: 6, muscle: 25.9, bodyAge: 45, bmr: 1190, bmi: 20.0 },
+            { date: '2025-08-01', weight: 52.2, fat: 32.3, visceral: 6, muscle: 25.9, bodyAge: 45, bmr: 1190, bmi: 20.0 },
+            { date: '2025-08-02', weight: 52.3, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1190, bmi: 20.0 },
+            { date: '2025-08-03', weight: 52.4, fat: 32.5, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1191, bmi: 20.0 },
+            { date: '2025-08-04', weight: 52.2, fat: 32.3, visceral: 6, muscle: 25.9, bodyAge: 45, bmr: 1190, bmi: 20.0 },
+            { date: '2025-08-05', weight: 52.3, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-08-06', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-08-07', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-08-08', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-08-09', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-08-10', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-08-11', weight: 52.3, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-08-12', weight: 52.3, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-08-13', weight: 52.3, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-08-14', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-08-15', weight: 52.3, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-08-16', weight: 52.3, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-08-17', weight: 52.3, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-08-18', weight: 52.3, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-08-19', weight: 52.3, fat: 32.6, visceral: 6, muscle: 25.7, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-08-20', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-08-21', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-08-22', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-08-23', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-08-24', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-08-25', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-08-26', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-08-27', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-08-28', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-08-29', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-08-30', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-08-31', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-01', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-02', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-03', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-04', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-05', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-06', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-07', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-08', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-09', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-10', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-11', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-12', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-13', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-14', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-15', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-16', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-17', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-18', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-19', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-20', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-21', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-22', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-23', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-24', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-25', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-26', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-27', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-28', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-29', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-09-30', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-01', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-02', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-03', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-04', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-05', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-06', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-07', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-08', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-09', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-10', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-11', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-12', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-13', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-14', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-15', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-16', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-17', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-18', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-19', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-20', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-21', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-22', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-23', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-24', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-25', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-26', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-27', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-28', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-29', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-30', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-10-31', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-01', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-02', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-03', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-04', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-05', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-06', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-07', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-08', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-09', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-10', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-11', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-12', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-13', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-14', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-15', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-16', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-17', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-18', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-19', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-20', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-21', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-22', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-23', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-24', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-25', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-26', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-27', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-28', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-29', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-11-30', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-12-01', weight: 52.2, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 45, bmr: 1189, bmi: 20.0 },
+            { date: '2025-12-31', weight: 61.4, fat: 32.1, visceral: 6, muscle: 26.1, bodyAge: 46, bmr: 1291, bmi: 24.0 },
+
+            // 2026 Data
+            { date: '2026-01-01', weight: 61.4, fat: 32.1, visceral: 6, muscle: 26.1, bodyAge: 46, bmr: 1291, bmi: 24.0 },
+            { date: '2026-01-04', weight: 61.4, fat: 32.1, visceral: 6, muscle: 26.1, bodyAge: 46, bmr: 1291, bmi: 24.0 },
+            { date: '2026-01-11', weight: 61.4, fat: 32.1, visceral: 6, muscle: 26.1, bodyAge: 46, bmr: 1291, bmi: 24.0 },
+            { date: '2026-01-18', weight: 61.4, fat: 32.1, visceral: 6, muscle: 26.1, bodyAge: 46, bmr: 1291, bmi: 24.0 },
+            { date: '2026-01-25', weight: 59.8, fat: 30.4, visceral: 5, muscle: 26.7, bodyAge: 45, bmr: 1273, bmi: 23.4 },
+            { date: '2026-01-26', weight: 59.8, fat: 30.4, visceral: 5, muscle: 26.7, bodyAge: 45, bmr: 1273, bmi: 23.4 },
+            { date: '2026-01-27', weight: 59.0, fat: 31.9, visceral: 5, muscle: 26.4, bodyAge: 45, bmr: 1256, bmi: 23.0 },
+            { date: '2026-01-28', weight: 58.8, fat: 31.8, visceral: 5, muscle: 26.4, bodyAge: 45, bmr: 1253, bmi: 23.0 },
+            { date: '2026-01-29', weight: 59.5, fat: 29.8, visceral: 5, muscle: 26.8, bodyAge: 44, bmr: 1271, bmi: 23.2 },
+            { date: '2026-01-30', weight: 58.6, fat: 32.1, visceral: 5, muscle: 26.3, bodyAge: 45, bmr: 1249, bmi: 22.9 },
+            { date: '2026-01-31', weight: 58.4, fat: 32.6, visceral: 5, muscle: 26.2, bodyAge: 45, bmr: 1244, bmi: 22.8 },
+            { date: '2026-02-01', weight: 58.3, fat: 32.1, visceral: 5, muscle: 26.4, bodyAge: 44, bmr: 1245, bmi: 22.8 },
+            { date: '2026-02-02', weight: 58.5, fat: 32.8, visceral: 5, muscle: 26.2, bodyAge: 45, bmr: 1245, bmi: 22.9 },
+            { date: '2026-02-03', weight: 58.5, fat: 32.4, visceral: 5, muscle: 26.3, bodyAge: 45, bmr: 1246, bmi: 22.9 },
+            { date: '2026-02-04', weight: 58.4, fat: 32.2, visceral: 5, muscle: 26.3, bodyAge: 45, bmr: 1246, bmi: 22.8 },
+            { date: '2026-02-05', weight: 59.5, fat: 31.4, visceral: 5, muscle: 26.4, bodyAge: 45, bmr: 1265, bmi: 23.2 },
+            { date: '2026-02-06', weight: 59.5, fat: 29.8, visceral: 5, muscle: 26.8, bodyAge: 44, bmr: 1271, bmi: 23.2 },
+            { date: '2026-02-07', weight: 59.8, fat: 32.1, visceral: 5, muscle: 26.2, bodyAge: 46, bmr: 1267, bmi: 23.4 },
+            { date: '2026-02-08', weight: 59.8, fat: 32.1, visceral: 5, muscle: 26.2, bodyAge: 46, bmr: 1267, bmi: 23.4 },
+            { date: '2026-02-09', weight: 59.8, fat: 32.1, visceral: 5, muscle: 26.2, bodyAge: 46, bmr: 1267, bmi: 23.4 },
+            { date: '2026-02-10', weight: 59.5, fat: 32.1, visceral: 5, muscle: 26.2, bodyAge: 45, bmr: 1263, bmi: 23.2 },
+            { date: '2026-02-11', weight: 59.3, fat: 32.6, visceral: 5, muscle: 26.1, bodyAge: 46, bmr: 1258, bmi: 23.2 },
+            { date: '2026-02-12', weight: 59.8, fat: 31.9, visceral: 5, muscle: 26.3, bodyAge: 46, bmr: 1268, bmi: 23.4 },
+            { date: '2026-02-17', weight: 60.5, fat: 32.8, visceral: 6, muscle: 26.0, bodyAge: 47, bmr: 1275, bmi: 23.6 },
+            { date: '2026-02-18', weight: 61.3, fat: 31.6, visceral: 6, muscle: 26.2, bodyAge: 47, bmr: 1291, bmi: 23.9 },
+            { date: '2026-02-19', weight: 60.5, fat: 32.1, visceral: 6, muscle: 26.2, bodyAge: 46, bmr: 1278, bmi: 23.6 },
+            { date: '2026-02-23', weight: 59.7, fat: 32.7, visceral: 5, muscle: 26.1, bodyAge: 46, bmr: 1263, bmi: 23.3 },
+            { date: '2026-02-24', weight: 60.3, fat: 32.3, visceral: 6, muscle: 26.1, bodyAge: 46, bmr: 1273, bmi: 23.6 },
+            { date: '2026-02-25', weight: 60.9, fat: 31.3, visceral: 6, muscle: 26.3, bodyAge: 46, bmr: 1286, bmi: 23.8 },
+            { date: '2026-02-27', weight: 59.5, fat: 32.6, visceral: 5, muscle: 26.1, bodyAge: 46, bmr: 1261, bmi: 23.2 },
+            { date: '2026-02-28', weight: 59.5, fat: 32.6, visceral: 5, muscle: 26.1, bodyAge: 46, bmr: 1261, bmi: 23.2 },
+            { date: '2026-03-01', weight: 59.5, fat: 32.6, visceral: 5, muscle: 26.1, bodyAge: 46, bmr: 1261, bmi: 23.2 },
+            { date: '2026-03-02', weight: 60.3, fat: 32.8, visceral: 6, muscle: 26.0, bodyAge: 46, bmr: 1272, bmi: 23.6 },
+            { date: '2026-03-03', weight: 60.5, fat: 31.4, visceral: 6, muscle: 26.3, bodyAge: 46, bmr: 1280, bmi: 23.6 },
+            { date: '2026-03-04', weight: 60.3, fat: 32.8, visceral: 6, muscle: 26.0, bodyAge: 46, bmr: 1272, bmi: 23.6 },
+            { date: '2026-03-05', weight: 60.5, fat: 31.4, visceral: 6, muscle: 26.3, bodyAge: 46, bmr: 1280, bmi: 23.6 },
+            { date: '2026-03-06', weight: 60.3, fat: 32.8, visceral: 6, muscle: 26.0, bodyAge: 46, bmr: 1272, bmi: 23.6 },
+            { date: '2026-03-07', weight: 60.5, fat: 31.4, visceral: 6, muscle: 26.3, bodyAge: 46, bmr: 1280, bmi: 23.6 },
+            { date: '2026-03-11', weight: 60.9, fat: 33.1, visceral: 6, muscle: 25.8, bodyAge: 47, bmr: 1279, bmi: 23.8 },
+            { date: '2026-03-13', weight: 60.8, fat: 32.8, visceral: 6, muscle: 25.9, bodyAge: 47, bmr: 1279, bmi: 23.8 },
+            { date: '2026-03-24', weight: 61.7, fat: 32.0, visceral: 6, muscle: 26.0, bodyAge: 47, bmr: 1295, bmi: 24.1 },
+            { date: '2026-03-25', weight: 61.3, fat: 33.3, visceral: 6, muscle: 25.8, bodyAge: 47, bmr: 1285, bmi: 23.9 },
+            { date: '2026-03-26', weight: 61.2, fat: 32.8, visceral: 6, muscle: 25.9, bodyAge: 47, bmr: 1285, bmi: 23.9 },
+            { date: '2026-03-27', weight: 61.3, fat: 33.4, visceral: 6, muscle: 25.7, bodyAge: 47, bmr: 1284, bmi: 23.9 },
+            { date: '2026-03-28', weight: 61.8, fat: 34.1, visceral: 6, muscle: 25.5, bodyAge: 48, bmr: 1289, bmi: 24.1 },
+            { date: '2026-03-30', weight: 61.0, fat: 34.1, visceral: 6, muscle: 25.5, bodyAge: 48, bmr: 1277, bmi: 23.8 },
+            { date: '2026-03-31', weight: 61.2, fat: 33.5, visceral: 6, muscle: 25.7, bodyAge: 47, bmr: 1282, bmi: 23.9 },
+            { date: '2026-04-01', weight: 60.7, fat: 33.7, visceral: 6, muscle: 25.7, bodyAge: 47, bmr: 1274, bmi: 23.7 },
+            { date: '2026-04-02', weight: 61.2, fat: 33.6, visceral: 6, muscle: 25.7, bodyAge: 47, bmr: 1282, bmi: 23.9 },
+            { date: '2026-04-03', weight: 62.0, fat: 33.0, visceral: 6, muscle: 25.8, bodyAge: 48, bmr: 1296, bmi: 24.2 },
+            { date: '2026-04-04', weight: 61.2, fat: 33.0, visceral: 6, muscle: 25.8, bodyAge: 47, bmr: 1284, bmi: 23.9 },
+            { date: '2026-04-05', weight: 61.4, fat: 34.0, visceral: 6, muscle: 25.5, bodyAge: 48, bmr: 1283, bmi: 24.0 },
+            { date: '2026-04-06', weight: 61.7, fat: 33.0, visceral: 6, muscle: 25.8, bodyAge: 48, bmr: 1292, bmi: 24.1 },
+            { date: '2026-04-07', weight: 61.8, fat: 33.0, visceral: 6, muscle: 25.8, bodyAge: 48, bmr: 1293, bmi: 24.1 },
+            { date: '2026-04-08', weight: 62.1, fat: 32.5, visceral: 6, muscle: 25.9, bodyAge: 48, bmr: 1299, bmi: 24.3 },
+            { date: '2026-04-09', weight: 62.3, fat: 32.6, visceral: 6, muscle: 25.8, bodyAge: 48, bmr: 1302, bmi: 24.3 },
+            { date: '2026-04-10', weight: 62.2, fat: 33.9, visceral: 6, muscle: 25.5, bodyAge: 48, bmr: 1296, bmi: 24.3 },
+            { date: '2026-04-11', weight: 63.1, fat: 33.6, visceral: 7, muscle: 25.5, bodyAge: 49, bmr: 1310, bmi: 24.6 },
+            { date: '2026-04-12', weight: 62.2, fat: 33.9, visceral: 6, muscle: 25.5, bodyAge: 48, bmr: 1296, bmi: 24.3 },
+            { date: '2026-04-18', weight: 63.3, fat: 32.9, visceral: 7, muscle: 25.6, bodyAge: 49, bmr: 1316, bmi: 24.7 },
+            { date: '2026-04-19', weight: 62.6, fat: 33.4, visceral: 6, muscle: 25.6, bodyAge: 48, bmr: 1303, bmi: 24.5 },
+            { date: '2026-04-20', weight: 62.9, fat: 33.7, visceral: 7, muscle: 25.5, bodyAge: 49, bmr: 1307, bmi: 24.6 },
+            { date: '2026-04-21', weight: 63.0, fat: 33.3, visceral: 7, muscle: 25.6, bodyAge: 49, bmr: 1310, bmi: 24.6 },
+            { date: '2026-04-22', weight: 63.6, fat: 32.8, visceral: 7, muscle: 25.6, bodyAge: 49, bmr: 1321, bmi: 24.8 },
+            { date: '2026-04-23', weight: 63.8, fat: 32.6, visceral: 7, muscle: 25.7, bodyAge: 49, bmr: 1324, bmi: 24.9 },
+            { date: '2026-04-24', weight: 63.2, fat: 33.2, visceral: 7, muscle: 25.6, bodyAge: 49, bmr: 1313, bmi: 24.7 },
+            { date: '2026-04-25', weight: 62.6, fat: 34.0, visceral: 6, muscle: 25.4, bodyAge: 49, bmr: 1301, bmi: 24.5 },
+            { date: '2026-04-26', weight: 63.1, fat: 33.6, visceral: 7, muscle: 25.5, bodyAge: 49, bmr: 1310, bmi: 24.6 },
+            { date: '2026-04-27', weight: 62.5, fat: 33.8, visceral: 6, muscle: 25.5, bodyAge: 49, bmr: 1300, bmi: 24.4 },
+            { date: '2026-04-28', weight: 62.4, fat: 33.8, visceral: 6, muscle: 25.5, bodyAge: 48, bmr: 1299, bmi: 24.4 },
+            { date: '2026-04-29', weight: 62.6, fat: 33.2, visceral: 6, muscle: 25.6, bodyAge: 48, bmr: 1304, bmi: 24.5 },
+            { date: '2026-04-30', weight: 62.6, fat: 32.9, visceral: 6, muscle: 25.7, bodyAge: 48, bmr: 1306, bmi: 24.5 },
+            { date: '2026-05-01', weight: 63.0, fat: 33.4, visceral: 7, muscle: 25.6, bodyAge: 49, bmr: 1309, bmi: 24.6 },
+            { date: '2026-05-02', weight: 62.4, fat: 33.8, visceral: 6, muscle: 25.5, bodyAge: 48, bmr: 1299, bmi: 24.4 },
+            { date: '2026-05-04', weight: 62.2, fat: 33.6, visceral: 6, muscle: 25.6, bodyAge: 48, bmr: 1297, bmi: 24.3 },
+            { date: '2026-05-05', weight: 62.2, fat: 33.9, visceral: 6, muscle: 25.5, bodyAge: 48, bmr: 1295, bmi: 24.3 },
+            { date: '2026-05-06', weight: 62.4, fat: 33.6, visceral: 6, muscle: 25.6, bodyAge: 48, bmr: 1300, bmi: 24.4 },
+            { date: '2026-05-07', weight: 63.2, fat: 32.9, visceral: 7, muscle: 25.7, bodyAge: 49, bmr: 1314, bmi: 24.7 },
+            { date: '2026-05-08', weight: 63.5, fat: 33.1, visceral: 7, muscle: 25.6, bodyAge: 49, bmr: 1318, bmi: 24.8 },
+            { date: '2026-05-12', weight: 63.9, fat: 31.8, visceral: 7, muscle: 25.8, bodyAge: 49, bmr: 1329, bmi: 25.0 },
+            { date: '2026-05-13', weight: 63.0, fat: 33.0, visceral: 7, muscle: 25.7, bodyAge: 48, bmr: 1311, bmi: 24.6 },
+            { date: '2026-05-14', weight: 63.1, fat: 34.0, visceral: 7, muscle: 25.4, bodyAge: 49, bmr: 1309, bmi: 24.6 },
+            { date: '2026-05-15', weight: 63.0, fat: 32.5, visceral: 6, muscle: 25.8, bodyAge: 48, bmr: 1313, bmi: 24.6 },
+            { date: '2026-05-16', weight: 62.7, fat: 32.9, visceral: 6, muscle: 25.7, bodyAge: 48, bmr: 1307, bmi: 24.5 },
+            { date: '2026-05-17', weight: 63.2, fat: 33.2, visceral: 7, muscle: 25.6, bodyAge: 49, bmr: 1313, bmi: 24.7 },
+            { date: '2026-05-18', weight: 63.7, fat: 33.0, visceral: 7, muscle: 25.6, bodyAge: 49, bmr: 1321, bmi: 24.9 },
+            { date: '2026-05-19', weight: 63.3, fat: 32.1, visceral: 7, muscle: 25.8, bodyAge: 48, bmr: 1319, bmi: 24.7 },
+            { date: '2026-05-20', weight: 63.3, fat: 32.1, visceral: 7, muscle: 25.8, bodyAge: 48, bmr: 1319, bmi: 24.7 },
+            { date: '2026-05-21', weight: 62.7, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 48, bmr: 1309, bmi: 24.5 },
+            { date: '2026-05-22', weight: 63.2, fat: 31.5, visceral: 7, muscle: 26.0, bodyAge: 48, bmr: 1320, bmi: 24.7 },
+            { date: '2026-05-23', weight: 62.7, fat: 31.4, visceral: 6, muscle: 26.1, bodyAge: 48, bmr: 1312, bmi: 24.5 },
+            { date: '2026-05-24', weight: 62.0, fat: 31.8, visceral: 6, muscle: 26.1, bodyAge: 47, bmr: 1301, bmi: 24.2 },
+            { date: '2026-05-25', weight: 62.3, fat: 32.5, visceral: 6, muscle: 25.8, bodyAge: 48, bmr: 1302, bmi: 24.3 },
+            { date: '2026-05-27', weight: 62.6, fat: 32.4, visceral: 6, muscle: 25.9, bodyAge: 48, bmr: 1307, bmi: 24.5 },
+            { date: '2026-05-28', weight: 62.3, fat: 32.3, visceral: 6, muscle: 25.9, bodyAge: 48, bmr: 1303, bmi: 24.3 },
+            { date: '2026-05-31', weight: 62.6, fat: 32.1, visceral: 6, muscle: 25.9, bodyAge: 48, bmr: 1308, bmi: 24.5 },
+            { date: '2026-06-01', weight: 62.6, fat: 32.1, visceral: 6, muscle: 25.9, bodyAge: 48, bmr: 1308, bmi: 24.5 },
+            { date: '2026-06-03', weight: 62.6, fat: 32.1, visceral: 6, muscle: 25.9, bodyAge: 48, bmr: 1308, bmi: 24.5 },
+            { date: '2026-06-04', weight: 62.9, fat: 32.4, visceral: 6, muscle: 25.8, bodyAge: 48, bmr: 1312, bmi: 24.6 },
+            { date: '2026-06-05', weight: 63.2, fat: 31.0, visceral: 7, muscle: 26.1, bodyAge: 48, bmr: 1321, bmi: 24.7 },
+            { date: '2026-06-06', weight: 63.3, fat: 32.2, visceral: 7, muscle: 25.8, bodyAge: 48, bmr: 1319, bmi: 24.7 },
+            { date: '2026-06-07', weight: 63.4, fat: 30.4, visceral: 7, muscle: 26.2, bodyAge: 48, bmr: 1326, bmi: 24.8 },
+            { date: '2026-06-08', weight: 63.7, fat: 32.1, visceral: 7, muscle: 25.8, bodyAge: 49, bmr: 1325, bmi: 24.9 },
+            { date: '2026-06-09', weight: 63.6, fat: 31.1, visceral: 7, muscle: 26.0, bodyAge: 48, bmr: 1327, bmi: 24.8 },
+            { date: '2026-06-10', weight: 63.8, fat: 29.6, visceral: 7, muscle: 26.4, bodyAge: 48, bmr: 1336, bmi: 24.9 },
+            { date: '2026-06-12', weight: 64.2, fat: 29.6, visceral: 7, muscle: 26.3, bodyAge: 48, bmr: 1342, bmi: 25.1 },
+            { date: '2026-06-13', weight: 64.1, fat: 29.3, visceral: 7, muscle: 26.4, bodyAge: 48, bmr: 1341, bmi: 24.0 },
+            { date: '2026-06-14', weight: 63.3, fat: 30.5, visceral: 7, muscle: 26.2, bodyAge: 48, bmr: 1325, bmi: 24.7 },
+            { date: '2026-06-15', weight: 63.0, fat: 32.2, visceral: 6, muscle: 25.9, bodyAge: 48, bmr: 1314, bmi: 24.6 },
+            { date: '2026-06-16', weight: 63.1, fat: 33.0, visceral: 7, muscle: 25.6, bodyAge: 49, bmr: 1312, bmi: 24.6 },
+            { date: '2026-06-17', weight: 63.3, fat: 31.9, visceral: 7, muscle: 25.9, bodyAge: 48, bmr: 1319, bmi: 24.7 },
+            { date: '2026-06-18', weight: 62.8, fat: 31.2, visceral: 6, muscle: 26.1, bodyAge: 48, bmr: 1315, bmi: 24.5 },
+            { date: '2026-06-19', weight: 63.3, fat: 30.9, visceral: 7, muscle: 26.1, bodyAge: 48, bmr: 1323, bmi: 24.7 },
+            { date: '2026-06-20', weight: 63.4, fat: 30.8, visceral: 7, muscle: 26.1, bodyAge: 48, bmr: 1325, bmi: 24.8 },
+            { date: '2026-06-21', weight: 63.4, fat: 30.0, visceral: 7, muscle: 26.3, bodyAge: 47, bmr: 1328, bmi: 24.8 },
+            { date: '2026-06-22', weight: 62.9, fat: 31.3, visceral: 7, muscle: 26.1, bodyAge: 48, bmr: 1316, bmi: 24.6 },
+            { date: '2026-06-23', weight: 63.6, fat: 31.2, visceral: 7, muscle: 26.0, bodyAge: 48, bmr: 1327, bmi: 24.8 },
+            { date: '2026-06-24', weight: 63.5, fat: 28.8, visceral: 7, muscle: 26.6, bodyAge: 47, bmr: 1334, bmi: 24.8 },
+            { date: '2026-06-25', weight: 63.0, fat: 30.1, visceral: 6, muscle: 26.4, bodyAge: 47, bmr: 1322, bmi: 24.6 },
+            { date: '2026-06-26', weight: 62.7, fat: 30.2, visceral: 6, muscle: 26.4, bodyAge: 47, bmr: 1317, bmi: 24.5 },
+            { date: '2026-06-27', weight: 62.6, fat: 30.3, visceral: 6, muscle: 26.4, bodyAge: 47, bmr: 1315, bmi: 24.5 },
+            { date: '2026-06-28', weight: 62.6, fat: 30.3, visceral: 6, muscle: 26.4, bodyAge: 47, bmr: 1315, bmi: 24.5 },
+            { date: '2026-06-29', weight: 62.7, fat: 33.1, visceral: 6, muscle: 25.7, bodyAge: 48, bmr: 1306, bmi: 24.5 },
+            { date: '2026-06-30', weight: 62.7, fat: 30.4, visceral: 6, muscle: 26.3, bodyAge: 47, bmr: 1316, bmi: 24.5 },
+            { date: '2026-07-01', weight: 63.2, fat: 28.8, visceral: 6, muscle: 26.6, bodyAge: 47, bmr: 1330, bmi: 24.7 },
+            { date: '2026-07-02', weight: 63.1, fat: 30.1, visceral: 6, muscle: 26.3, bodyAge: 47, bmr: 1323, bmi: 24.6 },
+            { date: '2026-07-03', weight: 63.5, fat: 30.2, visceral: 7, muscle: 26.3, bodyAge: 48, bmr: 1329, bmi: 24.8 },
+            { date: '2026-07-04', weight: 63.1, fat: 29.8, visceral: 6, muscle: 26.4, bodyAge: 47, bmr: 1325, bmi: 24.6 },
+            { date: '2026-07-05', weight: 62.8, fat: 30.2, visceral: 6, muscle: 26.4, bodyAge: 47, bmr: 1319, bmi: 24.5 },
+            { date: '2026-07-06', weight: 63.5, fat: 31.0, visceral: 7, muscle: 26.1, bodyAge: 48, bmr: 1326, bmi: 24.8 },
+            { date: '2026-07-07', weight: 63.7, fat: 29.7, visceral: 7, muscle: 26.4, bodyAge: 48, bmr: 1334, bmi: 24.9 },
+            { date: '2026-07-08', weight: 63.8, fat: 30.6, visceral: 7, muscle: 26.1, bodyAge: 48, bmr: 1332, bmi: 24.9 },
+            { date: '2026-07-09', weight: 63.9, fat: 29.2, visceral: 7, muscle: 26.4, bodyAge: 48, bmr: 1338, bmi: 25.0 },
+            { date: '2026-07-10', weight: 63.9, fat: 30.6, visceral: 7, muscle: 26.1, bodyAge: 48, bmr: 1333, bmi: 25.0 },
+            { date: '2026-07-11', weight: 63.9, fat: 29.4, visceral: 7, muscle: 26.4, bodyAge: 48, bmr: 1338, bmi: 25.0 },
+            { date: '2026-07-12', weight: 63.8, fat: 30.7, visceral: 7, muscle: 26.1, bodyAge: 48, bmr: 1331, bmi: 24.9 },
+            { date: '2026-07-13', weight: 63.6, fat: 31.4, visceral: 7, muscle: 26.0, bodyAge: 48, bmr: 1326, bmi: 24.8 },
+            { date: '2026-07-14', weight: 63.8, fat: 30.5, visceral: 7, muscle: 26.2, bodyAge: 48, bmr: 1332, bmi: 24.9 },
+            { date: '2026-07-15', weight: 63.6, fat: 30.5, visceral: 7, muscle: 26.2, bodyAge: 48, bmr: 1329, bmi: 24.8 },
+            { date: '2026-07-16', weight: 63.5, fat: 30.1, visceral: 7, muscle: 26.3, bodyAge: 48, bmr: 1329, bmi: 24.8 },
+            { date: '2026-07-17', weight: 63.7, fat: 30.7, visceral: 7, muscle: 26.1, bodyAge: 48, bmr: 1330, bmi: 24.9 },
+            { date: '2026-07-18', weight: 63.3, fat: 31.0, visceral: 7, muscle: 26.1, bodyAge: 48, bmr: 1323, bmi: 24.7 },
+            { date: '2026-07-19', weight: 63.4, fat: 30.4, visceral: 7, muscle: 26.2, bodyAge: 48, bmr: 1326, bmi: 24.8 },
+            { date: '2026-07-20', weight: 63.0, fat: 32.5, visceral: 6, muscle: 25.8, bodyAge: 48, bmr: 1313, bmi: 24.6 },
+            { date: '2026-07-21', weight: 63.6, fat: 32.6, visceral: 7, muscle: 25.7, bodyAge: 49, bmr: 1321, bmi: 24.8 },
+            { date: '2026-07-22', weight: 62.7, fat: 32.2, visceral: 6, muscle: 25.9, bodyAge: 48, bmr: 1310, bmi: 24.5 },
+            { date: '2026-07-23', weight: 63.0, fat: 32.1, visceral: 6, muscle: 25.9, bodyAge: 48, bmr: 1314, bmi: 24.6 },
+            { date: '2026-07-24', weight: 63.6, fat: 31.4, visceral: 7, muscle: 26.0, bodyAge: 48, bmr: 1326, bmi: 24.8 },
+            { date: '2026-07-25', weight: 62.9, fat: 32.7, visceral: 6, muscle: 25.7, bodyAge: 48, bmr: 1311, bmi: 24.6 },
+            { date: '2026-07-26', weight: 63.6, fat: 32.0, visceral: 7, muscle: 25.8, bodyAge: 49, bmr: 1324, bmi: 24.8 },
+            { date: '2026-07-28', weight: 63.3, fat: 32.0, visceral: 7, muscle: 25.9, bodyAge: 48, bmr: 1319, bmi: 24.7 },
+            { date: '2026-07-31', weight: 64.0, fat: 32.6, visceral: 7, muscle: 25.6, bodyAge: 49, bmr: 1327, bmi: 25.0 },
+            { date: '2026-08-01', weight: 64.0, fat: 32.6, visceral: 7, muscle: 25.6, bodyAge: 49, bmr: 1327, bmi: 25.0 },
+            { date: '2026-08-02', weight: 63.8, fat: 32.2, visceral: 7, muscle: 25.8, bodyAge: 49, bmr: 1326, bmi: 24.9 },
+            { date: '2026-08-03', weight: 64.4, fat: 32.6, visceral: 7, muscle: 25.6, bodyAge: 49, bmr: 1333, bmi: 25.2 },
+            { date: '2026-08-04', weight: 64.4, fat: 31.7, visceral: 7, muscle: 25.8, bodyAge: 49, bmr: 1336, bmi: 25.2 },
+            { date: '2026-08-05', weight: 64.3, fat: 30.0, visceral: 7, muscle: 26.2, bodyAge: 48, bmr: 1341, bmi: 25.1 },
+            { date: '2026-08-06', weight: 64.3, fat: 31.8, visceral: 7, muscle: 25.8, bodyAge: 49, bmr: 1335, bmi: 25.1 },
+            { date: '2026-08-07', weight: 63.8, fat: 32.0, visceral: 7, muscle: 25.8, bodyAge: 49, bmr: 1326, bmi: 24.9 },
+            { date: '2026-08-08', weight: 63.1, fat: 32.7, visceral: 7, muscle: 25.7, bodyAge: 48, bmr: 1314, bmi: 24.6 },
+            { date: '2026-08-09', weight: 63.2, fat: 32.6, visceral: 7, muscle: 25.8, bodyAge: 48, bmr: 1315, bmi: 24.7 },
+            { date: '2026-08-12', weight: 63.3, fat: 33.1, visceral: 7, muscle: 25.6, bodyAge: 49, bmr: 1315, bmi: 24.7 },
+            { date: '2026-08-13', weight: 63.4, fat: 32.5, visceral: 7, muscle: 25.7, bodyAge: 49, bmr: 1319, bmi: 24.8 },
+            { date: '2026-08-14', weight: 63.4, fat: 32.0, visceral: 7, muscle: 25.8, bodyAge: 48, bmr: 1320, bmi: 24.8 },
+            { date: '2026-08-15', weight: 63.6, fat: 33.2, visceral: 7, muscle: 25.5, bodyAge: 49, bmr: 1319, bmi: 24.8 },
+            { date: '2026-08-16', weight: 63.9, fat: 32.0, visceral: 7, muscle: 25.8, bodyAge: 49, bmr: 1328, bmi: 25.0 },
+            { date: '2026-08-17', weight: 63.7, fat: 32.4, visceral: 7, muscle: 25.7, bodyAge: 49, bmr: 1324, bmi: 24.9 },
+            { date: '2026-08-18', weight: 64.5, fat: 30.8, visceral: 7, muscle: 26.0, bodyAge: 49, bmr: 1341, bmi: 25.2 },
+            { date: '2026-08-19', weight: 64.1, fat: 31.2, visceral: 7, muscle: 25.9, bodyAge: 48, bmr: 1334, bmi: 25.0 },
+            { date: '2026-08-20', weight: 64.6, fat: 30.3, visceral: 7, muscle: 26.1, bodyAge: 48, bmr: 1345, bmi: 25.2 },
+            { date: '2026-08-21', weight: 64.2, fat: 30.0, visceral: 7, muscle: 26.2, bodyAge: 48, bmr: 1340, bmi: 25.1 },
+            { date: '2026-08-22', weight: 64.2, fat: 28.7, visceral: 7, muscle: 26.5, bodyAge: 47, bmr: 1345, bmi: 25.1 },
+            { date: '2026-08-24', weight: 63.8, fat: 32.7, visceral: 7, muscle: 25.6, bodyAge: 49, bmr: 1324, bmi: 24.9 },
+            { date: '2026-08-25', weight: 63.3, fat: 30.5, visceral: 7, muscle: 26.2, bodyAge: 48, bmr: 1325, bmi: 24.7 },
+            { date: '2026-08-26', weight: 63.4, fat: 31.5, visceral: 7, muscle: 26.0, bodyAge: 48, bmr: 1322, bmi: 24.8 },
+            { date: '2026-08-27', weight: 63.8, fat: 31.0, visceral: 7, muscle: 26.0, bodyAge: 48, bmr: 1330, bmi: 24.9 },
+            { date: '2026-08-28', weight: 64.0, fat: 31.6, visceral: 7, muscle: 25.9, bodyAge: 49, bmr: 1331, bmi: 25.0 },
+            { date: '2026-08-29', weight: 63.2, fat: 32.9, visceral: 7, muscle: 25.7, bodyAge: 49, bmr: 1314, bmi: 24.7 },
+            { date: '2026-08-30', weight: 63.4, fat: 33.6, visceral: 7, muscle: 25.4, bodyAge: 49, bmr: 1314, bmi: 24.8 },
+            { date: '2026-08-31', weight: 63.3, fat: 33.4, visceral: 7, muscle: 25.5, bodyAge: 49, bmr: 1314, bmi: 24.7 },
+            { date: '2026-09-01', weight: 64.4, fat: 31.7, visceral: 7, muscle: 25.8, bodyAge: 49, bmr: 1336, bmi: 25.2 },
+            { date: '2026-09-02', weight: 64.4, fat: 32.2, visceral: 7, muscle: 25.7, bodyAge: 49, bmr: 1335, bmi: 25.2 },
+            { date: '2026-09-03', weight: 64.4, fat: 31.5, visceral: 7, muscle: 25.8, bodyAge: 49, bmr: 1337, bmi: 25.2 },
+            { date: '2026-09-04', weight: 64.8, fat: 30.8, visceral: 7, muscle: 26.0, bodyAge: 49, bmr: 1346, bmi: 25.3 },
+            { date: '2026-09-06', weight: 64.1, fat: 33.5, visceral: 7, muscle: 25.4, bodyAge: 50, bmr: 1325, bmi: 25.0 },
+            { date: '2026-09-07', weight: 63.2, fat: 33.4, visceral: 7, muscle: 25.6, bodyAge: 49, bmr: 1313, bmi: 24.7 },
+            { date: '2026-09-08', weight: 63.5, fat: 32.7, visceral: 7, muscle: 25.7, bodyAge: 49, bmr: 1320, bmi: 24.8 },
+            { date: '2026-09-09', weight: 64.1, fat: 32.3, visceral: 7, muscle: 25.7, bodyAge: 49, bmr: 1330, bmi: 25.0 },
+            { date: '2026-09-10', weight: 64.5, fat: 30.9, visceral: 7, muscle: 26.0, bodyAge: 49, bmr: 1341, bmi: 25.2 },
+            { date: '2026-09-11', weight: 64.4, fat: 32.6, visceral: 7, muscle: 25.6, bodyAge: 49, bmr: 1333, bmi: 25.2 },
+            { date: '2026-09-12', weight: 63.8, fat: 31.7, visceral: 7, muscle: 25.9, bodyAge: 49, bmr: 1328, bmi: 24.9 },
+            { date: '2026-09-13', weight: 63.4, fat: 32.8, visceral: 7, muscle: 25.7, bodyAge: 49, bmr: 1318, bmi: 24.8 },
+            { date: '2026-09-14', weight: 63.4, fat: 33.6, visceral: 7, muscle: 25.5, bodyAge: 49, bmr: 1315, bmi: 24.8 },
+            { date: '2026-09-15', weight: 63.6, fat: 32.2, visceral: 7, muscle: 25.8, bodyAge: 49, bmr: 1323, bmi: 24.8 },
+            { date: '2026-09-16', weight: 63.8, fat: 31.9, visceral: 7, muscle: 25.8, bodyAge: 49, bmr: 1327, bmi: 24.9 },
+            { date: '2026-09-18', weight: 64.3, fat: 31.1, visceral: 7, muscle: 26.0, bodyAge: 49, bmr: 1337, bmi: 25.1 },
+            { date: '2026-09-19', weight: 64.4, fat: 31.0, visceral: 7, muscle: 25.9, bodyAge: 49, bmr: 1339, bmi: 25.2 },
+            { date: '2026-09-20', weight: 63.7, fat: 32.9, visceral: 7, muscle: 25.6, bodyAge: 49, bmr: 1322, bmi: 24.8 },
+            { date: '2026-09-22', weight: 63.9, fat: 32.4, visceral: 7, muscle: 25.7, bodyAge: 49, bmr: 1334, bmi: 25.0 },
+            { date: '2026-09-23', weight: 64.1, fat: 32.2, visceral: 7, muscle: 25.7, bodyAge: 49, bmr: 1330, bmi: 25.0 },
+            { date: '2026-09-24', weight: 64.5, fat: 31.5, visceral: 7, muscle: 25.9, bodyAge: 49, bmr: 1339, bmi: 25.2 },
+            { date: '2026-09-25', weight: 65.0, fat: 31.9, visceral: 7, muscle: 25.7, bodyAge: 49, bmr: 1345, bmi: 25.4 },
+            { date: '2026-09-26', weight: 64.8, fat: 33.0, visceral: 7, muscle: 25.5, bodyAge: 50, bmr: 1338, bmi: 25.3 },
+            { date: '2026-09-30', weight: 64.3, fat: 32.0, visceral: 7, muscle: 25.8, bodyAge: 49, bmr: 1334, bmi: 24.1 },
+            { date: '2026-10-01', weight: 64.3, fat: 32.0, visceral: 7, muscle: 25.8, bodyAge: 49, bmr: 1334, bmi: 24.1 },
+            { date: '2026-10-02', weight: 64.9, fat: 31.6, visceral: 7, muscle: 25.8, bodyAge: 49, bmr: 1344, bmi: 25.4 },
+            { date: '2026-10-04', weight: 65.1, fat: 32.0, visceral: 7, muscle: 25.7, bodyAge: 49, bmr: 1346, bmi: 25.4 },
+            { date: '2026-10-05', weight: 64.2, fat: 32.8, visceral: 7, muscle: 25.6, bodyAge: 49, bmr: 1329, bmi: 25.1 },
+            { date: '2026-10-06', weight: 64.2, fat: 31.6, visceral: 7, muscle: 25.9, bodyAge: 49, bmr: 1329, bmi: 25.1 },
+            { date: '2026-10-07', weight: 64.0, fat: 32.3, visceral: 7, muscle: 25.7, bodyAge: 49, bmr: 1328, bmi: 25.0 },
+            { date: '2026-10-08', weight: 64.3, fat: 31.1, visceral: 7, muscle: 26.0, bodyAge: 49, bmr: 1337, bmi: 25.1 },
+            { date: '2026-10-09', weight: 64.5, fat: 31.1, visceral: 7, muscle: 25.9, bodyAge: 49, bmr: 1340, bmi: 25.2 },
+            { date: '2026-10-10', weight: 64.1, fat: 32.7, visceral: 7, muscle: 25.6, bodyAge: 49, bmr: 1328, bmi: 25.0 },
+            { date: '2026-10-11', weight: 63.4, fat: 31.8, visceral: 7, muscle: 25.9, bodyAge: 48, bmr: 1321, bmi: 24.8 },
+            { date: '2026-10-12', weight: 62.9, fat: 33.6, visceral: 7, muscle: 25.5, bodyAge: 49, bmr: 1307, bmi: 24.6 },
+            { date: '2026-10-13', weight: 63.1, fat: 32.7, visceral: 7, muscle: 25.7, bodyAge: 48, bmr: 1313, bmi: 24.6 },
+            { date: '2026-10-14', weight: 63.0, fat: 32.7, visceral: 7, muscle: 25.8, bodyAge: 48, bmr: 1312, bmi: 24.6 },
+            { date: '2026-10-15', weight: 63.0, fat: 31.8, visceral: 6, muscle: 26.0, bodyAge: 48, bmr: 1316, bmi: 24.6 },
+            { date: '2026-10-16', weight: 62.5, fat: 32.0, visceral: 6, muscle: 26.0, bodyAge: 48, bmr: 1307, bmi: 24.4 },
+            { date: '2026-10-17', weight: 62.2, fat: 32.3, visceral: 6, muscle: 25.9, bodyAge: 48, bmr: 1302, bmi: 24.3 },
+            { date: '2026-10-18', weight: 62.2, fat: 32.8, visceral: 6, muscle: 25.7, bodyAge: 48, bmr: 1300, bmi: 24.3 },
+            { date: '2026-10-19', weight: 61.9, fat: 33.3, visceral: 6, muscle: 25.7, bodyAge: 48, bmr: 1293, bmi: 24.2 },
+            { date: '2026-10-20', weight: 62.5, fat: 32.5, visceral: 6, muscle: 25.8, bodyAge: 48, bmr: 1305, bmi: 24.4 },
+            { date: '2026-10-21', weight: 63.1, fat: 31.7, visceral: 7, muscle: 26.0, bodyAge: 48, bmr: 1317, bmi: 24.6 },
+            { date: '2026-10-22', weight: 63.1, fat: 31.1, visceral: 6, muscle: 26.1, bodyAge: 48, bmr: 1320, bmi: 24.6 },
+            { date: '2026-10-23', weight: 62.8, fat: 32.1, visceral: 6, muscle: 25.9, bodyAge: 48, bmr: 1311, bmi: 24.5 },
+            { date: '2026-10-27', weight: 62.9, fat: 32.0, visceral: 6, muscle: 25.9, bodyAge: 48, bmr: 1313, bmi: 24.6 },
+            { date: '2026-10-28', weight: 63.1, fat: 32.0, visceral: 7, muscle: 25.9, bodyAge: 48, bmr: 1316, bmi: 24.6 },
+            { date: '2026-10-29', weight: 63.5, fat: 31.1, visceral: 7, muscle: 26.1, bodyAge: 48, bmr: 1325, bmi: 24.8 },
+            { date: '2026-10-30', weight: 63.4, fat: 31.5, visceral: 7, muscle: 26.0, bodyAge: 48, bmr: 1322, bmi: 24.8 },
+            { date: '2026-10-31', weight: 63.1, fat: 31.6, visceral: 7, muscle: 26.0, bodyAge: 48, bmr: 1318, bmi: 24.6 },
+            { date: '2026-11-01', weight: 62.8, fat: 32.1, visceral: 6, muscle: 25.9, bodyAge: 48, bmr: 1312, bmi: 24.5 },
+            { date: '2026-11-02', weight: 62.2, fat: 32.5, visceral: 6, muscle: 25.8, bodyAge: 48, bmr: 1301, bmi: 24.3 },
+            { date: '2026-11-03', weight: 63.0, fat: 31.8, visceral: 6, muscle: 25.9, bodyAge: 49, bmr: 1315, bmi: 24.6 },
+            { date: '2026-11-04', weight: 63.1, fat: 32.3, visceral: 7, muscle: 25.8, bodyAge: 49, bmr: 1315, bmi: 24.6 },
+            { date: '2026-11-05', weight: 63.3, fat: 32.4, visceral: 7, muscle: 25.7, bodyAge: 49, bmr: 1317, bmi: 24.7 },
+            { date: '2026-11-08', weight: 62.3, fat: 33.4, visceral: 6, muscle: 25.6, bodyAge: 49, bmr: 1299, bmi: 24.3 },
+            { date: '2026-11-09', weight: 62.1, fat: 33.1, visceral: 6, muscle: 25.7, bodyAge: 49, bmr: 1297, bmi: 24.3 },
+            { date: '2026-11-10', weight: 62.5, fat: 32.0, visceral: 6, muscle: 25.9, bodyAge: 48, bmr: 1307, bmi: 24.4 },
+            { date: '2026-11-11', weight: 62.4, fat: 31.4, visceral: 6, muscle: 26.1, bodyAge: 48, bmr: 1308, bmi: 24.4 },
+            { date: '2026-11-12', weight: 62.2, fat: 32.2, visceral: 6, muscle: 25.9, bodyAge: 48, bmr: 1302, bmi: 24.3 },
+            { date: '2026-11-13', weight: 62.5, fat: 32.5, visceral: 6, muscle: 25.8, bodyAge: 49, bmr: 1305, bmi: 24.4 },
+            { date: '2026-11-14', weight: 62.8, fat: 32.7, visceral: 6, muscle: 25.7, bodyAge: 49, bmr: 1309, bmi: 24.5 },
+            { date: '2026-11-16', weight: 61.4, fat: 33.4, visceral: 6, muscle: 25.7, bodyAge: 48, bmr: 1286, bmi: 24.0 },
+            { date: '2026-11-17', weight: 61.5, fat: 33.2, visceral: 6, muscle: 25.7, bodyAge: 48, bmr: 1288, bmi: 24.0 },
+            { date: '2026-11-18', weight: 61.5, fat: 32.3, visceral: 6, muscle: 25.9, bodyAge: 48, bmr: 1291, bmi: 24.0 },
+            { date: '2026-11-19', weight: 61.9, fat: 32.5, visceral: 6, muscle: 25.9, bodyAge: 48, bmr: 1296, bmi: 24.2 },
+            { date: '2026-11-20', weight: 62.9, fat: 30.0, visceral: 6, muscle: 26.4, bodyAge: 48, bmr: 1321, bmi: 24.6 },
+            { date: '2026-11-21', weight: 61.3, fat: 30.1, visceral: 6, muscle: 26.6, bodyAge: 47, bmr: 1297, bmi: 23.9 },
+            { date: '2026-11-22', weight: 61.3, fat: 31.9, visceral: 6, muscle: 26.1, bodyAge: 47, bmr: 1290, bmi: 23.9 },
+            { date: '2026-11-23', weight: 60.8, fat: 32.5, visceral: 6, muscle: 26.0, bodyAge: 47, bmr: 1280, bmi: 23.8 },
+            { date: '2026-11-24', weight: 60.8, fat: 32.0, visceral: 6, muscle: 26.1, bodyAge: 47, bmr: 1282, bmi: 23.8 },
+            { date: '2026-11-25', weight: 60.3, fat: 32.9, visceral: 6, muscle: 25.9, bodyAge: 47, bmr: 1271, bmi: 23.6 },
+            { date: '2026-11-26', weight: 60.4, fat: 32.8, visceral: 6, muscle: 26.0, bodyAge: 47, bmr: 1273, bmi: 23.6 },
+            { date: '2026-11-27', weight: 60.6, fat: 32.5, visceral: 6, muscle: 26.0, bodyAge: 47, bmr: 1277, bmi: 23.7 },
+            { date: '2026-11-28', weight: 61.6, fat: 31.3, visceral: 6, muscle: 26.2, bodyAge: 47, bmr: 1297, bmi: 24.1 },
+            { date: '2026-11-30', weight: 61.0, fat: 32.1, visceral: 6, muscle: 26.1, bodyAge: 47, bmr: 1285, bmi: 23.8 },
+            { date: '2026-12-01', weight: 61.0, fat: 32.1, visceral: 6, muscle: 26.1, bodyAge: 47, bmr: 1285, bmi: 23.8 },
+            { date: '2026-12-31', weight: 61.0, fat: 32.1, visceral: 6, muscle: 26.1, bodyAge: 47, bmr: 1285, bmi: 23.8 }
+        ];
+
         let metricChart;
         let currentView = 'daily';
         let currentMetric = 'weight';
@@ -146,72 +664,6 @@
             fat: { color: '#d97706', bg: 'rgba(217, 119, 6, 0.1)', label: '% Fat' },
             muscle: { color: '#2563eb', bg: 'rgba(37, 99, 235, 0.1)', label: '% Muscle' }
         };
-
-        // ฟังก์ชันโหลดข้อมูลพร้อมตัวแจ้งเตือนข้อผิดพลาด
-        async function loadDataFromGitHub() {
-            try {
-                const url = `https://api.github.com/repos/${GITHUB_USERNAME}/${REPO_NAME}/contents/${FILE_PATH}`;
-                const res = await fetch(url, {
-                    headers: { 'Authorization': `token ${GITHUB_TOKEN}` }
-                });
-                
-                if (res.ok) {
-                    const data = await res.json();
-                    const decodedString = decodeURIComponent(escape(atob(data.content)));
-                    const decoded = JSON.parse(decodedString);
-                    records = Array.isArray(decoded) ? decoded : [];
-                } else {
-                    const errData = await res.json();
-                    alert('GitHub Error (' + res.status + '): ' + errData.message);
-                    records = [];
-                }
-            } catch (err) {
-                console.error('Load error:', err);
-                alert('เชื่อมต่อ GitHub ไม่สำเร็จ: ' + err.message);
-                records = [];
-            }
-            initChart();
-        }
-
-        async function manualSync() {
-            const subtitleEl = document.getElementById('history-subtitle');
-            if (subtitleEl) subtitleEl.innerText = "Syncing...";
-            await loadDataFromGitHub();
-            updateChartData();
-            alert('Data synced successfully!');
-        }
-
-        async function saveDataToGitHub() {
-            try {
-                const getRes = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${REPO_NAME}/contents/${FILE_PATH}`, {
-                    headers: { 'Authorization': `token ${GITHUB_TOKEN}` }
-                });
-                const fileData = await getRes.json();
-                const fileSha = fileData.sha;
-
-                const contentBase64 = btoa(unescape(encodeURIComponent(JSON.stringify(records, null, 2))));
-
-                const updateRes = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${REPO_NAME}/contents/${FILE_PATH}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Authorization': `token ${GITHUB_TOKEN}`,
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        message: 'Update weight records',
-                        content: contentBase64,
-                        sha: fileSha
-                    })
-                });
-
-                if (!updateRes.ok) {
-                    alert('Failed to sync with GitHub.');
-                }
-            } catch (err) {
-                console.error('Save error:', err);
-                alert('Error saving to cloud.');
-            }
-        }
 
         function initChart() {
             const ctx = document.getElementById('metricChart').getContext('2d');
@@ -257,19 +709,30 @@
             const container = document.getElementById('chart-filters');
             container.innerHTML = '';
 
+            const currentFilterYear = document.getElementById('filter-year').value;
+            const currentFilterMonth = document.getElementById('filter-month').value;
+
             if (currentView === 'daily') {
                 container.innerHTML = `
-                    <select id="chart-year" onchange="updateChartData()" class="text-xs bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 outline-none font-medium text-slate-700">
-                        <option value="2025">2025</option>
-                        <option value="2026" selected>2026</option>
-                        <option value="2027">2027</option>
-                        <option value="2028">2028</option>
+                    <select id="chart-year" onchange="syncAndFilterChart('year')" class="text-xs bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 outline-none font-medium text-slate-700">
+                        <option value="2025" ${currentFilterYear==='2025'?'selected':''}>2025</option>
+                        <option value="2026" ${currentFilterYear==='2026'?'selected':''}>2026</option>
+                        <option value="2027" ${currentFilterYear==='2027'?'selected':''}>2027</option>
+                        <option value="2028" ${currentFilterYear==='2028'?'selected':''}>2028</option>
                     </select>
-                    <select id="chart-month" onchange="updateChartData()" class="text-xs bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 outline-none font-medium text-slate-700">
-                        <option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option>
-                        <option value="04">Apr</option><option value="05">May</option><option value="06">Jun</option>
-                        <option value="07">Jul</option><option value="08">Aug</option><option value="09">Sep</option>
-                        <option value="10">Oct</option><option value="11" selected>Nov</option><option value="12">Dec</option>
+                    <select id="chart-month" onchange="syncAndFilterChart('month')" class="text-xs bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 outline-none font-medium text-slate-700">
+                        <option value="01" ${currentFilterMonth==='01'?'selected':''}>Jan</option>
+                        <option value="02" ${currentFilterMonth==='02'?'selected':''}>Feb</option>
+                        <option value="03" ${currentFilterMonth==='03'?'selected':''}>Mar</option>
+                        <option value="04" ${currentFilterMonth==='04'?'selected':''}>Apr</option>
+                        <option value="05" ${currentFilterMonth==='05'?'selected':''}>May</option>
+                        <option value="06" ${currentFilterMonth==='06'?'selected':''}>Jun</option>
+                        <option value="07" ${currentFilterMonth==='07'?'selected':''}>Jul</option>
+                        <option value="08" ${currentFilterMonth==='08'?'selected':''}>Aug</option>
+                        <option value="09" ${currentFilterMonth==='09'?'selected':''}>Sep</option>
+                        <option value="10" ${currentFilterMonth==='10'?'selected':''}>Oct</option>
+                        <option value="11" ${currentFilterMonth==='11'?'selected':''}>Nov</option>
+                        <option value="12" ${currentFilterMonth==='12'?'selected':''}>Dec</option>
                     </select>
                 `;
             } else if (currentView === 'weekly') {
@@ -285,6 +748,32 @@
             }
         }
 
+        function syncAndFilterChart(type) {
+            if (currentView === 'daily') {
+                if (type === 'year') {
+                    document.getElementById('filter-year').value = document.getElementById('chart-year').value;
+                } else if (type === 'month') {
+                    document.getElementById('filter-month').value = document.getElementById('chart-month').value;
+                }
+                filterHistory();
+            }
+            updateChartData();
+        }
+
+        function syncAndFilterHistory(type) {
+            const fYear = document.getElementById('filter-year').value;
+            const fMonth = document.getElementById('filter-month').value;
+
+            if (currentView === 'daily') {
+                const cYear = document.getElementById('chart-year');
+                const cMonth = document.getElementById('chart-month');
+                if (cYear) cYear.value = fYear;
+                if (cMonth) cMonth.value = fMonth;
+                updateChartData();
+            }
+            filterHistory();
+        }
+
         function updateChartData() {
             let labels = [];
             let datasets = [];
@@ -292,8 +781,8 @@
             const metricsToProcess = isCombined ? ['weight', 'fat', 'muscle'] : [currentMetric];
 
             if (currentView === 'daily') {
-                const year = document.getElementById('chart-year').value;
-                const month = document.getElementById('chart-month').value;
+                const year = document.getElementById('chart-year') ? document.getElementById('chart-year').value : document.getElementById('filter-year').value;
+                const month = document.getElementById('chart-month') ? document.getElementById('chart-month').value : document.getElementById('filter-month').value;
                 document.getElementById('chart-title').innerText = `Daily History (${year}-${month}) - ${currentMetric.toUpperCase()}`;
 
                 const daysInMonth = new Date(year, month, 0).getDate();
@@ -322,8 +811,6 @@
                         yAxisID: (m === 'weight' || !isCombined) ? 'y' : 'y1'
                     };
                 });
-
-                renderHistory('daily', year, month);
 
             } else if (currentView === 'weekly') {
                 const yearFilter = document.getElementById('chart-year-weekly').value;
@@ -354,8 +841,6 @@
                     };
                 });
 
-                renderHistory('weekly', yearFilter, sundayRecords);
-
             } else if (currentView === 'monthly') {
                 document.getElementById('chart-title').innerText = `Monthly History (1st of Every Month) - ${currentMetric.toUpperCase()}`;
 
@@ -377,8 +862,6 @@
                         yAxisID: (m === 'weight' || !isCombined) ? 'y' : 'y1'
                     };
                 });
-
-                renderHistory('monthly', 'all', firstDayRecords);
             }
 
             metricChart.data.labels = labels;
@@ -388,31 +871,19 @@
             metricChart.update();
         }
 
-        function renderHistory(mode, param1, param2) {
+        function filterHistory() {
+            const selectedYear = document.getElementById('filter-year').value;
+            const selectedMonth = document.getElementById('filter-month').value;
+            const targetPrefix = `${selectedYear}-${selectedMonth}`;
+
             const listEl = document.getElementById('history-list');
-            const subtitleEl = document.getElementById('history-subtitle');
             listEl.innerHTML = '';
             
-            let filteredRecords = [];
-
-            if (mode === 'weekly') {
-                subtitleEl.innerText = `Sundays (${param1 === 'all' ? 'All Years' : param1})`;
-                filteredRecords = param2;
-            } else if (mode === 'monthly') {
-                subtitleEl.innerText = `1st of Every Month`;
-                filteredRecords = param2;
-            } else {
-                const year = param1;
-                const month = param2;
-                subtitleEl.innerText = `Daily: ${year}-${month}`;
-                const targetPrefix = `${year}-${month}`;
-                filteredRecords = records.filter(r => r.date.startsWith(targetPrefix));
-            }
-
+            const filteredRecords = records.filter(r => r.date.startsWith(targetPrefix));
             const sortedRecords = [...filteredRecords].sort((a, b) => new Date(b.date) - new Date(a.date));
 
             if (sortedRecords.length === 0) {
-                listEl.innerHTML = '<p class="text-slate-400 text-center py-4">No records found</p>';
+                listEl.innerHTML = '<p class="text-slate-400 text-center py-4">No records for this period</p>';
                 return;
             }
 
@@ -436,7 +907,7 @@
             });
         }
 
-        document.getElementById('weight-form').addEventListener('submit', async function(e) {
+        document.getElementById('weight-form').addEventListener('submit', function(e) {
             e.preventDefault();
             try {
                 const newRecord = {
@@ -458,12 +929,21 @@
                 }
 
                 records.sort((a, b) => new Date(a.date) - new Date(b.date));
+                localStorage.setItem('weight_records_final_v3', JSON.stringify(records));
+
+                const [sYear, sMonth] = newRecord.date.split('-');
+                document.getElementById('filter-year').value = sYear;
+                document.getElementById('filter-month').value = sMonth;
                 
-                await saveDataToGitHub();
+                const cYear = document.getElementById('chart-year');
+                const cMonth = document.getElementById('chart-month');
+                if (cYear) cYear.value = sYear;
+                if (cMonth) cMonth.value = sMonth;
 
                 updateChartData();
+                filterHistory();
                 resetForm();
-                alert('Record saved & synced successfully!');
+                alert('Record saved successfully!');
             } catch (error) {
                 console.error(error);
                 alert('Error saving record.');
@@ -490,11 +970,12 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        async function deleteRecord(dateStr) {
+        function deleteRecord(dateStr) {
             if (confirm('Are you sure you want to delete the record for ' + dateStr + '?')) {
                 records = records.filter(r => r.date !== dateStr);
-                await saveDataToGitHub();
+                localStorage.setItem('weight_records_final_v3', JSON.stringify(records));
                 updateChartData();
+                filterHistory();
                 resetForm();
             }
         }
@@ -508,7 +989,9 @@
             document.getElementById('cancel-edit').classList.add('hidden');
         }
 
-        loadDataFromGitHub();
+        // Initialize
+        initChart();
+        filterHistory();
     </script>
 </body>
 </html>
