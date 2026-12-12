@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Weight Loss Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Weight Tracker">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2921/2921822.png">
+</head>
+<body class="bg-slate-50 text-slate-800 pb-20">
+
+    <header class="bg-emerald-600 text-white p-4 shadow-md sticky top-0 z-50">
+        <div class="max-w-md mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold">Weight Loss Tracker 🎯</h1>
+            <div class="flex items-center space-x-3">
+                <span id="current-date" class="text-sm opacity-90"></span>
+                <button onclick="manualSync()" class="bg-emerald-700 hover:bg-emerald-800 px-2 py-1 rounded-lg text-xs font-medium transition flex items-center space-x-1">
+                    🔄 Sync
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-md mx-auto p-4 space-y-6">
+
+        <section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+            <div class="flex justify-between items-center">
+                <h2 id="chart-title" class="text-sm font-semibold text-slate-500">Weight History (KG)</h2>
+                <select id="metric-select" onchange="changeMetric()" class="text-xs bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 outline-none font-medium text-slate-700">
+                    <option value="weight">Weight (kg)</option>
+                    <option value="fat">% Fat</option>
+                    <option value="muscle">% Muscle</option>
+                    <option value="combined">Combined</option>
+                </select>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
+                <button onclick="switchView('daily')" id="tab-daily" class="py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white transition shadow-sm">Daily</button>
+                <button onclick="switchView('weekly')" id="tab-weekly" class="py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800 transition">Weekly</button>
+                <button onclick="switchView('monthly')" id="tab-monthly" class="py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800 transition">Monthly</button>
+            </div>
+
+            <div id="chart-filters" class="flex justify-end space-x-2 pt-1"></div>
+
+            <div class="relative h-60">
+                <canvas id="metricChart"></canvas>
+            </div>
+        </section>
+
+        <section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+            <div class="flex justify-between items-center mb-3">
+                <h2 id="form-title" class="text-sm font-semibold text-slate-500">Daily Entry</h2>
+                <button type="button" id="cancel-edit" onclick="resetForm()" class="text-xs text-rose-500 hidden hover:underline">Cancel Edit</button>
+            </div>
+            <form id="weight-form" class="space-y-3">
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="col-span-2">
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Date</label>
+                        <input type="date" id="date" required class="w-full p-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <div class="col-span-1">
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Weight (kg)</label>
+                        <input type="number" step="0.1" id="weight" required placeholder="0.0" class="w-full p-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">% Fat</label>
+                        <input type="number" step="0.1" id="fat" placeholder="0.0" class="w-full p-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Visceral Fat</label>
+                        <input type="number" step="1" id="visceral" placeholder="0" class="w-full p-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">% Muscle</label>
+                        <input type="number" step="0.1" id="muscle" placeholder="0.0" class="w-full p-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Body Age</label>
+                        <input type="number" step="1" id="bodyAge" placeholder="0" class="w-full p-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">BMR</label>
+                        <input type="number" step="1" id="bmr" placeholder="0" class="w-full p-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">BMI</label>
+                        <input type="number" step="0.1" id="bmi" placeholder="0.0" class="w-full p-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                </div>
+
+                <button type="submit" id="submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-3 rounded-xl transition shadow-lg shadow-emerald-600/20">
+                    Save Record
+                </button>
+            </form>
+        </section>
+
+        <section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+            <div class="flex justify-between items-center mb-3">
+                <h2 class="text-sm font-semibold text-slate-500">History</h2>
+                <span id="history-subtitle" class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">Loading...</span>
+            </div>
+            <div id="history-list" class="divide-y divide-slate-100 max-h-80 overflow-y-auto text-sm"></div>
+        </section>
+
+    </main>
+
+    <script>
+        // === ตั้งค่า GitHub ของคุณตรงนี้ ===
+        const GITHUB_USERNAME = 'ntp-juu';
+        const REPO_NAME = 'WeightLoss';
+        const GITHUB_TOKEN = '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';
+        const FILE_PATH = 'data.json';
+
+        let records = [];
+
+        function fmt(val, decimals = 1) {
+            return (val !== null && val !== undefined && !isNaN(val)) ? Number(val).toFixed(decimals) : '-';
+        }
+
+        function getWeekNumber(d) {
+            d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+            d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay()||7));
+            var yearStart = new Date(Date.UTC(d.getUTCFullYear(),0,1));
+            return Math.ceil((((d - yearStart) / 86400000) + 1)/7);
+        }
+
+        document.getElementById('date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('current-date').innerText = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+        let metricChart;
+        let currentView = 'daily';
+        let currentMetric = 'weight';
+
+        const metricColors = {
+            weight: { color: '#059669', bg: 'rgba(5, 150, 105, 0.1)', label: 'Weight (kg)' },
+            fat: { color: '#d97706', bg: 'rgba(217, 119, 6, 0.1)', label: '% Fat' },
+            muscle: { color: '#2563eb', bg: 'rgba(37, 99, 235, 0.1)', label: '% Muscle' }
+        };
+
+        async function loadDataFromGitHub() {
+            try {
+                const res = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${REPO_NAME}/contents/${FILE_PATH}`, {
+                    headers: { 'Authorization': `token ${GITHUB_TOKEN}` }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const decoded = JSON.parse(atob(data.content));
+                    records = Array.isArray(decoded) ? decoded : [];
+                }
+            } catch (err) {
+                console.error('Load error:', err);
+                records = [];
+            }
+            initChart();
+        }
+
+        // ฟังก์ชันกดปุ่ม Sync ข้อมูลด้วยตัวเอง
+        async function manualSync() {
+            const subtitleEl = document.getElementById('history-subtitle');
+            if (subtitleEl) subtitleEl.innerText = "Syncing...";
+            await loadDataFromGitHub();
+            updateChartData();
+            alert('Data synced successfully!');
+        }
+
+        async function saveDataToGitHub() {
+            try {
+                const getRes = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${REPO_NAME}/contents/${FILE_PATH}`, {
+                    headers: { 'Authorization': `token ${GITHUB_TOKEN}` }
+                });
+                const fileData = await getRes.json();
+                const fileSha = fileData.sha;
+
+                const contentBase64 = btoa(unescape(encodeURIComponent(JSON.stringify(records, null, 2))));
+
+                const updateRes = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${REPO_NAME}/contents/${FILE_PATH}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `token ${GITHUB_TOKEN}`,
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: 'Update weight records',
+                        content: contentBase64,
+                        sha: fileSha
+                    })
+                });
+
+                if (!updateRes.ok) {
+                    alert('Failed to sync with GitHub.');
+                }
+            } catch (err) {
+                console.error('Save error:', err);
+                alert('Error saving to cloud.');
+            }
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('metricChart').getContext('2d');
+            metricChart = new Chart(ctx, {
+                type: 'line',
+                data: { labels: [], datasets: [] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    spanGaps: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { type: 'linear', position: 'left', grid: { color: '#f1f5f9' } },
+                        y1: { type: 'linear', display: false, position: 'right', grid: { drawOnChartArea: false } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+            renderFilters();
+            updateChartData();
+        }
+
+        function switchView(view) {
+            currentView = view;
+            ['daily', 'weekly', 'monthly'].forEach(v => {
+                const btn = document.getElementById('tab-' + v);
+                if (v === view) {
+                    btn.className = 'py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white transition shadow-sm';
+                } else {
+                    btn.className = 'py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800 transition';
+                }
+            });
+            renderFilters();
+            updateChartData();
+        }
+
+        function changeMetric() {
+            currentMetric = document.getElementById('metric-select').value;
+            updateChartData();
+        }
+
+        function renderFilters() {
+            const container = document.getElementById('chart-filters');
+            container.innerHTML = '';
+
+            if (currentView === 'daily') {
+                container.innerHTML = `
+                    <select id="chart-year" onchange="updateChartData()" class="text-xs bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 outline-none font-medium text-slate-700">
+                        <option value="2025">2025</option>
+                        <option value="2026" selected>2026</option>
+                        <option value="2027">2027</option>
+                        <option value="2028">2028</option>
+                    </select>
+                    <select id="chart-month" onchange="updateChartData()" class="text-xs bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 outline-none font-medium text-slate-700">
+                        <option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option>
+                        <option value="04">Apr</option><option value="05">May</option><option value="06">Jun</option>
+                        <option value="07">Jul</option><option value="08">Aug</option><option value="09">Sep</option>
+                        <option value="10">Oct</option><option value="11" selected>Nov</option><option value="12">Dec</option>
+                    </select>
+                `;
+            } else if (currentView === 'weekly') {
+                container.innerHTML = `
+                    <select id="chart-year-weekly" onchange="updateChartData()" class="text-xs bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 outline-none font-medium text-slate-700">
+                        <option value="all">All Years</option>
+                        <option value="2025">2025</option>
+                        <option value="2026" selected>2026</option>
+                        <option value="2027">2027</option>
+                        <option value="2028">2028</option>
+                    </select>
+                `;
+            }
+        }
+
+        function updateChartData() {
+            let labels = [];
+            let datasets = [];
+            const isCombined = (currentMetric === 'combined');
+            const metricsToProcess = isCombined ? ['weight', 'fat', 'muscle'] : [currentMetric];
+
+            if (currentView === 'daily') {
+                const year = document.getElementById('chart-year').value;
+                const month = document.getElementById('chart-month').value;
+                document.getElementById('chart-title').innerText = `Daily History (${year}-${month}) - ${currentMetric.toUpperCase()}`;
+
+                const daysInMonth = new Date(year, month, 0).getDate();
+                for (let i = 1; i <= daysInMonth; i++) {
+                    labels.push(String(i).padStart(2, '0'));
+                }
+
+                datasets = metricsToProcess.map(m => {
+                    const cfg = metricColors[m];
+                    const data = [];
+                    for (let i = 1; i <= daysInMonth; i++) {
+                        const dayStr = String(i).padStart(2, '0');
+                        const dateStr = `${year}-${month}-${dayStr}`;
+                        const rec = records.find(r => r.date === dateStr);
+                        data.push(rec ? rec[m] : null);
+                    }
+                    return {
+                        label: cfg.label,
+                        data: data,
+                        borderColor: cfg.color,
+                        backgroundColor: isCombined ? 'transparent' : cfg.bg,
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: !isCombined,
+                        pointRadius: 3,
+                        yAxisID: (m === 'weight' || !isCombined) ? 'y' : 'y1'
+                    };
+                });
+
+                renderHistory('daily', year, month);
+
+            } else if (currentView === 'weekly') {
+                const yearFilter = document.getElementById('chart-year-weekly').value;
+                document.getElementById('chart-title').innerText = `Weekly History (Sundays) - ${currentMetric.toUpperCase()}`;
+
+                let sundayRecords = records.filter(r => {
+                    const d = new Date(r.date);
+                    const isSun = d.getDay() === 0;
+                    const matchesYear = (yearFilter === 'all' || r.date.startsWith(yearFilter));
+                    return isSun && matchesYear;
+                });
+
+                sundayRecords.sort((a, b) => new Date(a.date) - new Date(b.date));
+                labels = sundayRecords.map(r => String(getWeekNumber(new Date(r.date))));
+
+                datasets = metricsToProcess.map(m => {
+                    const cfg = metricColors[m];
+                    return {
+                        label: cfg.label,
+                        data: sundayRecords.map(r => r[m]),
+                        borderColor: cfg.color,
+                        backgroundColor: isCombined ? 'transparent' : cfg.bg,
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: !isCombined,
+                        pointRadius: 3,
+                        yAxisID: (m === 'weight' || !isCombined) ? 'y' : 'y1'
+                    };
+                });
+
+                renderHistory('weekly', yearFilter, sundayRecords);
+
+            } else if (currentView === 'monthly') {
+                document.getElementById('chart-title').innerText = `Monthly History (1st of Every Month) - ${currentMetric.toUpperCase()}`;
+
+                let firstDayRecords = records.filter(r => r.date.endsWith('-01'));
+                firstDayRecords.sort((a, b) => new Date(a.date) - new Date(b.date));
+                labels = firstDayRecords.map(r => r.date.split('-')[1]);
+
+                datasets = metricsToProcess.map(m => {
+                    const cfg = metricColors[m];
+                    return {
+                        label: cfg.label,
+                        data: firstDayRecords.map(r => r[m]),
+                        borderColor: cfg.color,
+                        backgroundColor: isCombined ? 'transparent' : cfg.bg,
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: !isCombined,
+                        pointRadius: 4,
+                        yAxisID: (m === 'weight' || !isCombined) ? 'y' : 'y1'
+                    };
+                });
+
+                renderHistory('monthly', 'all', firstDayRecords);
+            }
+
+            metricChart.data.labels = labels;
+            metricChart.data.datasets = datasets;
+            metricChart.options.plugins.legend.display = isCombined;
+            metricChart.options.scales.y1.display = isCombined;
+            metricChart.update();
+        }
+
+        function renderHistory(mode, param1, param2) {
+            const listEl = document.getElementById('history-list');
+            const subtitleEl = document.getElementById('history-subtitle');
+            listEl.innerHTML = '';
+            
+            let filteredRecords = [];
+
+            if (mode === 'weekly') {
+                subtitleEl.innerText = `Sundays (${param1 === 'all' ? 'All Years' : param1})`;
+                filteredRecords = param2;
+            } else if (mode === 'monthly') {
+                subtitleEl.innerText = `1st of Every Month`;
+                filteredRecords = param2;
+            } else {
+                const year = param1;
+                const month = param2;
+                subtitleEl.innerText = `Daily: ${year}-${month}`;
+                const targetPrefix = `${year}-${month}`;
+                filteredRecords = records.filter(r => r.date.startsWith(targetPrefix));
+            }
+
+            const sortedRecords = [...filteredRecords].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            if (sortedRecords.length === 0) {
+                listEl.innerHTML = '<p class="text-slate-400 text-center py-4">No records found</p>';
+                return;
+            }
+
+            sortedRecords.forEach((r) => {
+                const div = document.createElement('div');
+                div.className = 'py-3 flex justify-between items-center';
+                div.innerHTML = `
+                    <div>
+                        <p class="font-medium text-slate-700">${r.date}</p>
+                        <p class="text-xs text-slate-400">
+                            Fat: ${fmt(r.fat, 1)}% | Visceral: ${fmt(r.visceral, 0)} | Muscle: ${fmt(r.muscle, 1)}% | Body Age: ${fmt(r.bodyAge, 0)} | BMR: ${fmt(r.bmr, 0)} | BMI: ${fmt(r.bmi, 1)}
+                        </p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="font-bold text-emerald-600">${fmt(r.weight, 1)} kg</span>
+                        <button onclick="editRecord('${r.date}')" class="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded-lg hover:bg-amber-200">Edit</button>
+                        <button onclick="deleteRecord('${r.date}')" class="text-xs bg-rose-100 text-rose-700 px-2 py-1 rounded-lg hover:bg-rose-200">Delete</button>
+                    </div>
+                `;
+                listEl.appendChild(div);
+            });
+        }
+
+        document.getElementById('weight-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            try {
+                const newRecord = {
+                    date: document.getElementById('date').value,
+                    weight: parseFloat(document.getElementById('weight').value) || 0,
+                    fat: parseFloat(document.getElementById('fat').value) || 0,
+                    visceral: parseInt(document.getElementById('visceral').value) || 0,
+                    muscle: parseFloat(document.getElementById('muscle').value) || 0,
+                    bodyAge: parseInt(document.getElementById('bodyAge').value) || 0,
+                    bmr: parseInt(document.getElementById('bmr').value) || 0,
+                    bmi: parseFloat(document.getElementById('bmi').value) || 0
+                };
+
+                const existingIndex = records.findIndex(r => r.date === newRecord.date);
+                if (existingIndex >= 0) {
+                    records[existingIndex] = newRecord;
+                } else {
+                    records.push(newRecord);
+                }
+
+                records.sort((a, b) => new Date(a.date) - new Date(b.date));
+                
+                await saveDataToGitHub();
+
+                updateChartData();
+                resetForm();
+                alert('Record saved & synced successfully!');
+            } catch (error) {
+                console.error(error);
+                alert('Error saving record.');
+            }
+        });
+
+        function editRecord(dateStr) {
+            const record = records.find(r => r.date === dateStr);
+            if (!record) return;
+
+            document.getElementById('date').value = record.date;
+            document.getElementById('date').readOnly = true;
+            document.getElementById('weight').value = record.weight;
+            document.getElementById('fat').value = record.fat;
+            document.getElementById('visceral').value = record.visceral;
+            document.getElementById('muscle').value = record.muscle;
+            document.getElementById('bodyAge').value = record.bodyAge;
+            document.getElementById('bmr').value = record.bmr;
+            document.getElementById('bmi').value = record.bmi;
+
+            document.getElementById('form-title').innerText = 'Edit Record (' + record.date + ')';
+            document.getElementById('submit-btn').innerText = 'Update Record';
+            document.getElementById('cancel-edit').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function deleteRecord(dateStr) {
+            if (confirm('Are you sure you want to delete the record for ' + dateStr + '?')) {
+                records = records.filter(r => r.date !== dateStr);
+                await saveDataToGitHub();
+                updateChartData();
+                resetForm();
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('weight-form').reset();
+            document.getElementById('date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('date').readOnly = false;
+            document.getElementById('form-title').innerText = 'Daily Entry';
+            document.getElementById('submit-btn').innerText = 'Save Record';
+            document.getElementById('cancel-edit').classList.add('hidden');
+        }
+
+        loadDataFromGitHub();
+    </script>
+</body>
+</html>
