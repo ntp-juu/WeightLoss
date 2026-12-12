@@ -115,7 +115,7 @@
     </main>
 
     <script>
-        // === ตั้งค่า GitHub ของคุณตรงนี้ ===
+        // === ใส่ข้อมูล GitHub ของคุณตรงนี้ ===
         const GITHUB_USERNAME = 'ntp-juu';
         const REPO_NAME = 'WeightLoss';
         const GITHUB_TOKEN = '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';
@@ -147,24 +147,32 @@
             muscle: { color: '#2563eb', bg: 'rgba(37, 99, 235, 0.1)', label: '% Muscle' }
         };
 
+        // ฟังก์ชันโหลดข้อมูลพร้อมตัวแจ้งเตือนข้อผิดพลาด
         async function loadDataFromGitHub() {
             try {
-                const res = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${REPO_NAME}/contents/${FILE_PATH}`, {
+                const url = `https://api.github.com/repos/${GITHUB_USERNAME}/${REPO_NAME}/contents/${FILE_PATH}`;
+                const res = await fetch(url, {
                     headers: { 'Authorization': `token ${GITHUB_TOKEN}` }
                 });
+                
                 if (res.ok) {
                     const data = await res.json();
-                    const decoded = JSON.parse(atob(data.content));
+                    const decodedString = decodeURIComponent(escape(atob(data.content)));
+                    const decoded = JSON.parse(decodedString);
                     records = Array.isArray(decoded) ? decoded : [];
+                } else {
+                    const errData = await res.json();
+                    alert('GitHub Error (' + res.status + '): ' + errData.message);
+                    records = [];
                 }
             } catch (err) {
                 console.error('Load error:', err);
+                alert('เชื่อมต่อ GitHub ไม่สำเร็จ: ' + err.message);
                 records = [];
             }
             initChart();
         }
 
-        // ฟังก์ชันกดปุ่ม Sync ข้อมูลด้วยตัวเอง
         async function manualSync() {
             const subtitleEl = document.getElementById('history-subtitle');
             if (subtitleEl) subtitleEl.innerText = "Syncing...";
